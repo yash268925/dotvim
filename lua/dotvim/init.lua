@@ -11,6 +11,7 @@ local order = {
   'git',
   'aibo',
   'java',
+  'intellij-lsp',
   'term-edit',
   'color-picker',
   'hl-marker',

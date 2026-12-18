@@ -73,6 +73,7 @@ require('dotvim').setup({ ... })
 | `git` | vim-gin (denops)、mini.diff | なし |
 | `aibo` | nvim-aibo、`:Claude`、プロンプトの補完ソース | なし |
 | `java` | nvim-jdtls、`:JdtlsAndroidLibs` | なし |
+| `intellij-lsp` | intellij-lsp.nvim (Java / Kotlin)。有効なときは `java` の jdtls を起動しない | intellij-lsp.nvim の setup に渡す表。既定値に deep merge する。既定値は `keymaps`、`references`、`colorscheme`、`autotrigger`、`completeopt`、`enter_accepts_completion`、`signature_help`、`folding` を `false` (他の機能と競合するため) |
 | `term-edit` | term-edit.nvim | `prompt_end = '❯❮ '` |
 | `color-picker` | ccc.nvim | なし |
 | `hl-marker` | vim-quickhl | なし |
@@ -89,3 +90,13 @@ require('dotvim').setup({ ... })
 `:JdtlsAndroidLibs [モジュール...]` は、Android モジュールの依存 JAR の一覧を Gradle で生成し、そのモジュールの jdtls を作り直す。
 引数を省くと現在のバッファが属するモジュールを対象にする。build.gradle などの編集中にも使える。
 `variant` を変えたときは再実行する。
+
+### intellij-lsp
+
+jdtls の代わりに IntelliJ のサーバーを試すための機能。
+`java` と両方を有効にすると java バッファでは jdtls を起動しないので、`java` はそのままで `intellij-lsp` を足す/外すだけで切り替えられる。
+
+- サーバー本体 (約 400MB) は、有効にした最初の起動時に `stdpath('data')/intellij-lsp/server` へダウンロードされる。手元のバンドルを使う場合は `server_path` を指定する。
+- 初回のサーバー起動前に、リージョン、サーバーの EULA への同意、利用統計の送信を尋ねられる。`--headless` では尋ねられないため、`accept_eula = true`、`region`、`data_sharing` を opts で指定しない限りサーバーは起動しない。
+- サーバーは IntelliJ IDEA Ultimate のライセンスが要る (30 日の試用あり)。未ライセンスの間は機能せず、`:IntellijLspLicense` で有効化する。
+- 状態の確認は `:checkhealth intellij-lsp`。

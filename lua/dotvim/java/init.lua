@@ -13,6 +13,10 @@ return require('dotvim._lib.feature').define({
       group = group,
       pattern = 'java',
       callback = function(ev)
+        -- intellij-lsp の setup は java より後なので、登録時ではなく起動時点で判定する
+        if require('dotvim._lib.feature').enabled('intellij-lsp') then
+          return
+        end
         require('dotvim.java.jdtls').start(ev.buf)
       end,
     })
