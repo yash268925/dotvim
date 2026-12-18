@@ -1,0 +1,44 @@
+// intellij-lsp.nvim のサーバーが Android プロジェクトを取り込むときに、AAR 依存が未解決になる問題のワークアラウンド。
+// 上流で直るまでの措置で、lua/dotvim/intellij-lsp/android-aar.lua が ~/.gradle/init.d/ へリンクする。
+//
+// サーバーは Android のコンパイルクラスパスを
+//   compileConfiguration.incoming.artifactView { lenient = true; attributes { artifactType = "jar" } }
+// で取得する。AAR には "jar" の成果物がないため黙って除外され、androidx.core や timber など
+// AAR 由来のクラスがすべて未解決になる。
+// android-classes-jar -> jar の恒等変換を登録すると、Gradle が
+//   aar -> (AGP の変換) -> android-classes-jar -> jar
+// の経路を見つけ、同じ要求で AAR のクラス JAR も返るようになる。
+//
+// サーバーの取り込み時に渡される -Dcom.jetbrains.ls.imports.gradle=true のときだけ有効にする。
+// idea.sync.active / idea.active は IntelliJ IDEA や Android Studio も渡すため判定に使わない。
+// コマンドラインや Android Studio でのビルドには影響しない。
+import org.gradle.api.artifacts.transform.InputArtifact
+import org.gradle.api.artifacts.transform.TransformAction
+import org.gradle.api.artifacts.transform.TransformOutputs
+import org.gradle.api.artifacts.transform.TransformParameters
+import org.gradle.api.file.FileSystemLocation
+import org.gradle.api.provider.Provider
+import static org.gradle.api.artifacts.type.ArtifactTypeDefinition.ARTIFACT_TYPE_ATTRIBUTE
+
+abstract class IntellijLspAndroidClassesJarAsJar implements TransformAction<TransformParameters.None> {
+    @InputArtifact
+    abstract Provider<FileSystemLocation> getInputArtifact()
+
+    @Override
+    void transform(TransformOutputs outputs) {
+        outputs.file(inputArtifact)
+    }
+}
+
+if (gradle.startParameter.systemPropertiesArgs['com.jetbrains.ls.imports.gradle'] == 'true') {
+    allprojects {
+        ['com.android.application', 'com.android.library'].each { id ->
+            pluginManager.withPlugin(id) {
+                dependencies.registerTransform(IntellijLspAndroidClassesJarAsJar) {
+                    from.attribute(ARTIFACT_TYPE_ATTRIBUTE, 'android-classes-jar')
+                    to.attribute(ARTIFACT_TYPE_ATTRIBUTE, 'jar')
+                }
+            }
+        }
+    }
+}

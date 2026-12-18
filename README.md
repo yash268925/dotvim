@@ -100,3 +100,5 @@ jdtls の代わりに IntelliJ のサーバーを試すための機能。
 - 初回のサーバー起動前に、リージョン、サーバーの EULA への同意、利用統計の送信を尋ねられる。`--headless` では尋ねられないため、`accept_eula = true`、`region`、`data_sharing` を opts で指定しない限りサーバーは起動しない。
 - サーバーは IntelliJ IDEA Ultimate のライセンスが要る (30 日の試用あり)。未ライセンスの間は機能せず、`:IntellijLspLicense` で有効化する。
 - 状態の確認は `:checkhealth intellij-lsp`。
+- サーバーは Android の AAR 依存 (androidx.core、timber など) を取り込まず、未解決になる。上流で直るまでのワークアラウンドとして、setup 時に `~/.gradle/init.d/intellij-lsp-android-aar.gradle` (`GRADLE_USER_HOME` があればその下) へ `lua/dotvim/intellij-lsp/android-aar.init.gradle` のシンボリックリンクを張る。サーバーの取り込み時だけ効き、他のビルドには影響しない。同名の別のファイルがあれば上書きせず警告する。上流で直ったら、リンクと setup での呼び出しを消す。
+- `R` クラスの JAR はサーバーが生成しない。リソースを変えたら `./gradlew :app:processDebugResources` などで作り直す。

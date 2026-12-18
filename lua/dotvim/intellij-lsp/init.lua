@@ -21,6 +21,7 @@ return require('dotvim._lib.feature').define({
     folding = false,
   },
   setup = function(opts)
+    require('dotvim.intellij-lsp.android-aar').ensure_link()
     require('intellij-lsp').setup(opts)
   end,
 })
